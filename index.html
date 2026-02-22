@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8BP Pro Tool | لوحة التحكم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --accent: #3a7bd5;
+            --dark-bg: #050a15;
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --text: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background-color: var(--dark-bg); color: var(--text); overflow-x: hidden; }
+
+        /* الهيدر */
+        header {
+            padding: 15px 8%; display: flex; justify-content: space-between; align-items: center;
+            position: fixed; width: 100%; top: 0; background: rgba(5, 10, 21, 0.9);
+            backdrop-filter: blur(15px); z-index: 1000; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .logo-box { display: flex; align-items: center; gap: 12px; }
+        .logo-box img { width: 40px; border-radius: 10px; }
+
+        /* القسم الرئيسي */
+        .hero { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .hero-img { width: 140px; border-radius: 30px; margin-bottom: 20px; box-shadow: 0 0 40px rgba(0, 210, 255, 0.3); animation: float 4s infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .btn-group { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-top: 30px; }
+        .btn { padding: 15px 35px; border-radius: 12px; cursor: pointer; font-weight: 700; transition: 0.3s; text-decoration: none; border: none; font-size: 1rem; }
+        .btn-download { background: linear-gradient(45deg, var(--accent), var(--primary)); color: #fff; }
+        .btn-code { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+        .btn:hover { transform: translateY(-3px); opacity: 0.9; }
+
+        /* النوافذ المنبثقة (Modals) */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 2000;
+        }
+        .modal-content {
+            background: #1e293b; width: 90%; max-width: 450px; padding: 40px;
+            border-radius: 25px; text-align: center; position: relative;
+            border: 1px solid var(--primary); box-shadow: 0 0 30px rgba(0,210,255,0.2);
+        }
+
+        /* شريط التحميل */
+        .progress-container { width: 100%; background: #0f172a; height: 12px; border-radius: 10px; margin: 20px 0; overflow: hidden; }
+        .progress-bar { width: 0%; height: 100%; background: var(--primary); transition: width 0.1s; }
+
+        /* صندوق الكود */
+        .code-display {
+            background: #0f172a; padding: 15px; border-radius: 10px; font-family: monospace;
+            font-size: 1.1rem; color: var(--primary); margin: 20px 0; border: 1px dashed var(--primary);
+            user-select: all;
+        }
+
+        .close-btn { position: absolute; top: 15px; left: 15px; color: #fff; cursor: pointer; font-size: 1.5rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-box">
+            <img src="https://i.ibb.co/35TFkBrf/81-OMg-LAh-LCL.png" alt="Logo">
+            <span>8BP PRO</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <img src="https://i.ibb.co/35TFkBrf/81-OMg-LAh-LCL.png" class="hero-img">
+        <h1>تحميل أداة 8 Ball Pool</h1>
+        <p>الإصدار الأخير الآمن متاح الآن للتحميل المجاني.</p>
+        
+        <div class="btn-group">
+            <button class="btn btn-download" onclick="startDownload()">📥 تحميل الأداة</button>
+            <button class="btn btn-code" onclick="showCode()">🔑 الحصول على كود</button>
+        </div>
+    </section>
+
+    <div id="downloadModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('downloadModal')">&times;</span>
+            <h3 id="modalTitle">جاري تحضير الملف...</h3>
+            <div class="progress-container" id="progCont">
+                <div class="progress-bar" id="progBar"></div>
+            </div>
+            <p id="modalStatus">يرجى الانتظار ثواني قليلة</p>
+            <div id="redirectNote" style="display:none; margin-top:20px;">
+                <p style="color: #ff9f43; font-weight: bold;">⚠️ تنبيه هام:</p>
+                <p style="font-size: 0.9rem; color: #cbd5e1; margin-top: 10px;">
+                    للحصول على رابط ميديا فاير المباشر، يجب عليك أولاً تخطي الرابط التالي لحماية الملف من الحذف.
+                </p>
+                <button class="btn btn-download" style="margin-top: 20px; width:100%" onclick="finalRedirect()">انتقل للرابط الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="codeModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('codeModal')">&times;</span>
+            <h3>كود التفعيل الخاص بك</h3>
+            <p style="font-size: 0.8rem; color: #94a3b8;">استخدم هذا الكود داخل الأداة لفتح الميزات</p>
+            <div class="code-display" id="keyCode">B100F-B337A-E4EA8-99EAF</div>
+            <button class="btn btn-download" style="width:100%" onclick="copyCode()">نسخ الكود</button>
+        </div>
+    </div>
+
+    <script>
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // وظيفة التحميل
+        function startDownload() {
+            const modal = document.getElementById('downloadModal');
+            const bar = document.getElementById('progBar');
+            const status = document.getElementById('modalStatus');
+            const title = document.getElementById('modalTitle');
+            const note = document.getElementById('redirectNote');
+            const progCont = document.getElementById('progCont');
+
+            modal.style.display = 'flex';
+            bar.style.width = '0%';
+            note.style.display = 'none';
+            progCont.style.display = 'block';
+            title.innerText = "جاري تحضير الملف...";
+
+            let width = 0;
+            let interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    title.innerText = "اكتمل التحميل!";
+                    status.innerText = "تم تجهيز الملف بنجاح.";
+                    progCont.style.display = 'none';
+                    note.style.display = 'block';
+                } else {
+                    width++;
+                    bar.style.width = width + '%';
+                    status.innerText = "جاري التجهيز: " + width + "%";
+                }
+            }, 50); // سرعة التحميل
+        }
+
+        function finalRedirect() {
+            window.location.href = "https://linkjust.com/ywtisisjd";
+        }
+
+        // وظيفة الكود
+        function showCode() {
+            document.getElementById('codeModal').style.display = 'flex';
+        }
+
+        function copyCode() {
+            const code = document.getElementById('keyCode').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                alert("تم نسخ الكود بنجاح!");
+            });
+        }
+    </script>
+
+</body>
+</html>
